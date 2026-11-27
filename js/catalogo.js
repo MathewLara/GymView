@@ -27,47 +27,21 @@ function deleteCookie(name) {
 }
 
 // ==========================================
-// 0. AUTO-REDIRECCIÓN (EL "ESCUDO" CON TIEMPO)
+// 0. VALIDACIÓN DE TIEMPO DE SESIÓN
 // ==========================================
 document.addEventListener('DOMContentLoaded', () => {
   const sesion = getCookie('usuarioLogueado');
   const loginTime = getCookie('loginTime');
-  const TIEMPO_EXPIRACION = 30 * 60 * 1000; // 30 minutos en milisegundos
+  const TIEMPO_EXPIRACION = 30 * 60 * 1000; // 30 minutos
 
   if (sesion && loginTime) {
     const tiempoTranscurrido = Date.now() - parseInt(loginTime);
-
-    // Si pasaron más de 30 minutos, destruimos la sesión corrupta o vieja
     if (tiempoTranscurrido > TIEMPO_EXPIRACION) {
       deleteCookie('usuarioLogueado');
       deleteCookie('tokenGimnasio');
       deleteCookie('loginTime');
       deleteCookie('id_empresa');
-    } else {
-      // Si la sesión sigue viva (menos de 30 min), redirigimos a su panel
-      try {
-        const data = JSON.parse(sesion);
-        const rol = data.idRol || data.id_rol;
-
-        switch (rol) {
-          case 1: window.location.href = 'DashboardAdmin.html'; break;
-          case 2: window.location.href = 'DashboardRecep.html'; break;
-          case 3: window.location.href = 'DashboardEntrenador.html'; break;
-          case 4: window.location.href = 'DashboardCliente.html'; break;
-          case 5: window.location.href = 'DashboardProveedor.html'; break;
-          case 6: window.location.href = 'DashboardSuperAdmin.html'; break;
-          default: deleteCookie('usuarioLogueado'); break;
-        }
-      } catch(e) {
-        deleteCookie('usuarioLogueado');
-      }
     }
-  } else {
-    // Limpieza de seguridad por si falta el tiempo o la sesión
-    deleteCookie('usuarioLogueado');
-    deleteCookie('tokenGimnasio');
-    deleteCookie('loginTime');
-    deleteCookie('id_empresa');
   }
 });
 
